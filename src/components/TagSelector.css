@@ -1,0 +1,28 @@
+.tag-filter-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.tag-filter {
+  display: inline-block;
+  padding: 8px 12px;
+  border: 2px solid transparent;
+  border-radius: 5px;
+  background-color: #f0f0f0;
+  cursor: pointer;
+  font-size: 0.9em;
+  user-select: none;
+  transition: all 0.1s ease;
+}
+
+.tag-filter:hover {
+  border-color: #007bff;
+}
+
+.tag-filter.selected {
+  background-color: #007bff;
+  color: white;
+  border-color: #0056b3;
+}

@@ -1,0 +1,12 @@
+
+.form-box .delete-button {
+  background: #dc3545;
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 4px;
+}
+
+.delete-button:hover {
+  background: #c82333;
+}
