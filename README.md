@@ -1,70 +1,63 @@
-# Getting Started with Create React App
+# Nettle Index Frontend
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Single-page React application for browsing and managing “entries” in the Nettle community. The UI currently talks to the legacy Flask API but is being prepped to consume the new FastAPI backend.
 
-## Available Scripts
+## Features
 
-In the project directory, you can run:
+- Auth0-powered login/logout using the SPA SDK (`@auth0/auth0-react`).
+- Main listing page with search and tag filtering (`GET /entries?search=&tags=`).
+- Entry creation form with client-side image resizing + tag selection (`POST /submit_entry`).
+- Entry editing/deletion with preview support (`PUT` / `DELETE /entry/{id}`).
+- Shared layout/top bar widgets, flash messages, and small component library (forms, tag selector, search bar).
 
-### `npm start`
+## Tech Stack
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+- [Create React App](https://create-react-app.dev/) + React hooks.
+- Auth0 SPA SDK for authentication.
+- Plain CSS modules for styling.
+- Service worker registration enabled (`serviceWorkerRegistration.register()`).
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Environment Variables
 
-### `npm test`
+Create a `.env` (or `.env.local`) in `frontend/` and provide:
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+```
+REACT_APP_API_BASE_URL=<FastAPI URL, e.g. http://localhost:5000>
+REACT_APP_AUTH0_DOMAIN=<your Auth0 domain>
+REACT_APP_AUTH0_CLIENT_ID=<your SPA client id>
+```
 
-### `npm run build`
+`REACT_APP_API_BASE_URL` must point at whichever backend (legacy Flask or the new FastAPI) implements the following endpoints: `/entries`, `/tags`, `/submit_entry`, `/entry/{id}`.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## Development
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+```bash
+cd frontend
+pnpm install        # or npm install
+pnpm start          # runs CRA dev server on http://localhost:3000
+```
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+For production builds run `pnpm run build`. CRA’s default lint/test commands still work (`pnpm test`, `pnpm run lint`).
 
-### `npm run eject`
+## API Shape Expected by the UI
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+Entries are rendered as:
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+```json
+{
+  "id": "uuid",
+  "name": "Stue",
+  "description": "Felles stue …",
+  "owner": "Tor",
+  "time_added": "2024-12-20",
+  "image_url": "https://…",
+  "tags": ["Location"]
+}
+```
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+`GET /entries` should respond with `{ "entries": [...], "all_tags": ["tag1", ...] }`.
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+## Auth Notes
 
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+- Tokens are cached in `localStorage`, refresh tokens are enabled, and redirects return to the same origin.
+- When connecting to the new FastAPI backend, ensure it exposes compatible Auth0 settings (`AUTH0_DOMAIN`, `AUTH0_AUDIENCE`) and supports the same scopes (`openid profile email offline_access`).

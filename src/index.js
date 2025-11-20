@@ -7,8 +7,14 @@ import { Auth0Provider } from "@auth0/auth0-react";
 
 import * as serviceWorkerRegistration from './serviceWorkerRegistration';
 
-const domain = "dev-qmnvft5mz0h777xb.us.auth0.com";
-const clientId = "doOI6KDpxSGdWQVaIu3CcMEudrBVmUNQ";
+const domain = process.env.REACT_APP_AUTH0_DOMAIN;
+const clientId = process.env.REACT_APP_AUTH0_CLIENT_ID;
+
+if (!domain || !clientId) {
+  throw new Error(
+    'Missing Auth0 configuration. Please set REACT_APP_AUTH0_DOMAIN and REACT_APP_AUTH0_CLIENT_ID in your environment.'
+  );
+}
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
