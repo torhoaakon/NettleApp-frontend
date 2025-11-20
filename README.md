@@ -25,6 +25,8 @@ Create a `.env` (or `.env.local`) in `frontend/` and provide:
 REACT_APP_API_BASE_URL=<FastAPI URL, e.g. http://localhost:5000>
 REACT_APP_AUTH0_DOMAIN=<your Auth0 domain>
 REACT_APP_AUTH0_CLIENT_ID=<your SPA client id>
+REACT_APP_AUDIENCES=resident,woffer,visitor
+REACT_APP_DEFAULT_AUDIENCE=resident
 ```
 
 `REACT_APP_API_BASE_URL` must point at whichever backend (legacy Flask or the new FastAPI) implements the following endpoints: `/entries`, `/tags`, `/submit_entry`, `/entry/{id}`.
@@ -55,7 +57,7 @@ Entries are rendered as:
 }
 ```
 
-`GET /entries` should respond with `{ "entries": [...], "all_tags": ["tag1", ...] }`.
+`GET /entries` should respond with `{ "entries": [...], "all_tags": ["tag1", ...] }`. FastAPI returns the richer `EntryOut` shape (audience IDs, icon metadata); the UI normalizes this down to the fields above.
 
 ## Auth Notes
 

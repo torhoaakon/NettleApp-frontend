@@ -1,37 +1,48 @@
 import React, { useEffect, useState } from 'react';
+import { useAuth0 } from "@auth0/auth0-react";
 import TagSelector from '../components/TagSelector';
-
 import FormBox from './FormBox';
-
-const API_BASE = process.env.REACT_APP_API_BASE_URL;
+import { AUDIENCE_OPTIONS, DEFAULT_AUDIENCE, apiFetch, fetchJson } from '../api/client';
 
 function NewEntryFrom({ onClose, onSuccess }) {
+  const { getAccessTokenSilently } = useAuth0();
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [owner, setOwner] = useState('');
   const [image, setImage] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
   const [originalFilename, setOriginalFilename] = useState(null);
 
   const [allTags, setAllTags] = useState([]);
   const [selectedTags, setSelectedTags] = useState([]);
+  const [audienceIds, setAudienceIds] = useState([DEFAULT_AUDIENCE]);
 
   // Get available tags on mount
   useEffect(() => {
-    fetch(`${API_BASE}/tags`)
-      .then(res => {
-        console.log(res);
-
-        return res.json()
-      })
-      .then(data => {
+    let isMounted = true;
+    fetchJson(getAccessTokenSilently, '/tags')
+      .then((data) => {
+        if (!isMounted) return;
         setAllTags(data.all_tags || data);
+      })
+      .catch((error) => {
+        console.error('Failed to load tags', error);
       });
-  }, []);
+    return () => {
+      isMounted = false;
+    };
+  }, [getAccessTokenSilently]);
 
   const toggleTag = (tag) => {
     setSelectedTags(prev =>
       prev.includes(tag) ? prev.filter(t => t !== tag) : [...prev, tag]
+    );
+  };
+
+  const toggleAudience = (audience) => {
+    setAudienceIds((prev) =>
+      prev.includes(audience)
+        ? prev.filter((id) => id !== audience)
+        : [...prev, audience]
     );
   };
 
@@ -77,31 +88,30 @@ function NewEntryFrom({ onClose, onSuccess }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const payload = {
+      name,
+      description,
+      audience_ids: audienceIds.length ? audienceIds : [DEFAULT_AUDIENCE],
+      tags: selectedTags,
+    };
 
     const formData = new FormData();
-    formData.append('name', name);
-    formData.append('description', description);
-    formData.append('owner', owner);
-    selectedTags.forEach(tag => formData.append('tags', tag));
+    formData.append('json', JSON.stringify(payload));
     if (image) {
-      formData.append('image', image, originalFilename);
+      formData.append('icon', image, originalFilename || image.name);
     }
 
-    // Trigger upload in background
-    fetch(`${API_BASE}/submit_entry`, {
-      method: 'POST',
-      body: formData,
-    }).then(res => {
-      if (res.ok) {
-        onSuccess('Your entry was successfully submitted.');
-      } else {
-        console.log('Upload failed.');
-      }
-    }).catch(() => {
-      console.log('Upload failed due to network error.');
-    });
-
-    onClose();
+    try {
+      await apiFetch(getAccessTokenSilently, '/entries/new', {
+        method: 'PUT',
+        body: formData,
+      });
+      onSuccess('Your entry was successfully submitted.');
+      onClose();
+    } catch (error) {
+      console.error('Upload failed', error);
+      alert('Upload failed. Please try again.');
+    }
   };
 
   return (
@@ -114,9 +124,19 @@ function NewEntryFrom({ onClose, onSuccess }) {
             <label htmlFor="description">Description:</label>
             <textarea id="description" name="description" rows="4" value={description} onChange={(e) => setDescription(e.target.value)} required />
 
-            <label htmlFor="owner">Your Name:</label>
-            <input type="text" id="owner" name="owner" value={owner} onChange={(e) => setOwner(e.target.value)} required />
-
+            <label htmlFor="audiences">Audiences:</label>
+            <div className="audience-selector">
+              {AUDIENCE_OPTIONS.map((audience) => (
+                <label key={audience} className="audience-option">
+                  <input
+                    type="checkbox"
+                    checked={audienceIds.includes(audience)}
+                    onChange={() => toggleAudience(audience)}
+                  />
+                  {audience}
+                </label>
+              ))}
+            </div>
 
             <label htmlFor="tags">Select Tags:</label>
             <TagSelector

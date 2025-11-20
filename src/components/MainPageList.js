@@ -1,12 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { useAuth0 } from "@auth0/auth0-react";
 import TagSelector from './TagSelector';
-import './MainPageList.css'
+import './MainPageList.css';
 import SearchBar from './SearchBar';
-
-
-const API_BASE = process.env.REACT_APP_API_BASE_URL;
+import { fetchJson, normalizeEntry } from '../api/client';
 
 function MainPageList({ setViewState, setTopBarWidget }) {
+  const { getAccessTokenSilently } = useAuth0();
   const [search, setSearch] = useState('');
   const [entries, setEntries] = useState([]);
   const [allTags, setAllTags] = useState([]);
@@ -23,19 +23,27 @@ function MainPageList({ setViewState, setTopBarWidget }) {
     );
   };
 
-  const fetchEntries = useCallback(() => {
-    const params = new URLSearchParams({
-      search,
-      tags: selectedTags.join(',')
-    });
-
-    fetch(`${API_BASE}/entries?${params.toString()}`)
-      .then(res => res.json())
-      .then(data => {
-        setEntries(data.entries);
-        setAllTags(data.all_tags);
-      });
-  }, [search, selectedTags]);
+  const fetchEntries = useCallback(async () => {
+    try {
+      const params = new URLSearchParams();
+      if (search.trim()) {
+        params.set('search', search.trim());
+      }
+      if (selectedTags.length) {
+        params.set('tags', selectedTags.join(','));
+      }
+      const query = params.toString();
+      const data = await fetchJson(
+        getAccessTokenSilently,
+        `/entries${query ? `?${query}` : ''}`,
+      );
+      const rawEntries = Array.isArray(data?.entries) ? data.entries : data;
+      setEntries((rawEntries || []).map(normalizeEntry));
+      setAllTags(data?.all_tags || data?.tags || []);
+    } catch (error) {
+      console.error('Failed to load entries', error);
+    }
+  }, [search, selectedTags, getAccessTokenSilently]);
 
   useEffect(() => {
     fetchEntries();
