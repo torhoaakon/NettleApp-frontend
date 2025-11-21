@@ -5,7 +5,7 @@ import './MainPageList.css';
 import SearchBar from './SearchBar';
 import { fetchJson, normalizeEntry } from '../api/client';
 
-function MainPageList({ setViewState, setTopBarWidget }) {
+function MainPageList({ setViewState, setTopBarWidget, isAdmin }) {
   const { getAccessTokenSilently } = useAuth0();
   const [search, setSearch] = useState('');
   const [entries, setEntries] = useState([]);
@@ -69,6 +69,16 @@ function MainPageList({ setViewState, setTopBarWidget }) {
 
       <form onSubmit={handleSearchSubmit} className="filter-form">
         <a onClick={() => setViewState({ type: 'new' })} className="new-entry-button">+ New Entry</a>
+        {isAdmin && (
+          <button
+            type="button"
+            className="new-entry-button"
+            onClick={() => setViewState({ type: 'adminRoles' })}
+            style={{ marginLeft: '8px' }}
+          >
+            Manage Roles
+          </button>
+        )}
 
         <TagSelector
           tags={allTags}

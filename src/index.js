@@ -9,10 +9,17 @@ import * as serviceWorkerRegistration from './serviceWorkerRegistration';
 
 const domain = process.env.REACT_APP_AUTH0_DOMAIN;
 const clientId = process.env.REACT_APP_AUTH0_CLIENT_ID;
+const audience = process.env.REACT_APP_AUTH0_AUDIENCE;
 
 if (!domain || !clientId) {
   throw new Error(
     'Missing Auth0 configuration. Please set REACT_APP_AUTH0_DOMAIN and REACT_APP_AUTH0_CLIENT_ID in your environment.'
+  );
+}
+
+if (!audience) {
+  throw new Error(
+    'Missing Auth0 API audience. Please set REACT_APP_AUTH0_AUDIENCE to your API identifier.'
   );
 }
 
@@ -22,8 +29,11 @@ root.render(
     <Auth0Provider
       domain={domain}
       clientId={clientId}
+      authorizationParams={{
+        audience,
+        scope: "openid profile email offline_access",
+      }}
       redirectUri={window.location.origin}
-      scope="openid profile email offline_access"
       useRefreshTokens={true}
       useRefreshTokensFallback={true}
       cacheLocation="localstorage"

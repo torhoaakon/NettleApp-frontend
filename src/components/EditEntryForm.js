@@ -20,7 +20,7 @@ function EditEntryForm({ entry, onClose, onSuccess }) {
 
   useEffect(() => {
     fetchJson(getAccessTokenSilently, '/tags')
-      .then((data) => setAllTags(data.all_tags || data))
+      .then((data) => setAllTags(data.tags || data))
       .catch((error) => console.error('Failed to load tags', error));
   }, [getAccessTokenSilently]);
 

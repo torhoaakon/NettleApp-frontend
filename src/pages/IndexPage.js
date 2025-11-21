@@ -4,18 +4,37 @@ import Layout from '../components/Layout';
 import NewEntryForm from '../components/NewEntryForm';
 import MainPageList from '../components/MainPageList';
 import EditEntryForm from '../components/EditEntryForm';
-import AuthButtons from '../components/AuthButton'; // reuse your login button
+import AuthButtons from '../components/AuthButton';
 import LoginPage from '../components/LoginPage';
+import AdminRoleManager from '../components/AdminRoleManager';
+import { fetchJson } from '../api/client';
 
 function IndexPage() {
-  const { isAuthenticated, isLoading } = useAuth0();
+  const { isAuthenticated, isLoading, getAccessTokenSilently } = useAuth0();
 
-  var initViewState = { type: 'list' };
+  const initViewState = { type: 'list' };
   const [viewState, setViewState] = useState(initViewState);
 
   const [flash, setFlash] = useState(null);
 
   const [topBarWidget, setTopBarWidget] = useState(null);
+  const [profile, setProfile] = useState(null);
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setProfile(null);
+      return;
+    }
+    (async () => {
+      try {
+        const data = await fetchJson(getAccessTokenSilently, '/user/profile');
+        setProfile(data);
+        // no-op
+      } catch (err) {
+        console.error('Failed to load profile', err);
+      }
+    })();
+  }, [isAuthenticated, getAccessTokenSilently]);
 
   // Show loading spinner while Auth0 is loading
   if (isLoading) {
@@ -71,6 +90,16 @@ function IndexPage() {
         <Layout topBarWidget={topBarWidget} flash={flash}>
           <MainPageList
             setViewState={setViewState}
+            setTopBarWidget={setTopBarWidget}
+            isAdmin={!!profile?.is_admin}
+          />
+        </Layout>
+      );
+    case 'adminRoles':
+      return (
+        <Layout topBarWidget={topBarWidget} flash={flash}>
+          <AdminRoleManager
+            onClose={() => setViewState({ type: 'list' })}
             setTopBarWidget={setTopBarWidget}
           />
         </Layout>

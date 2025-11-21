@@ -22,7 +22,7 @@ function NewEntryFrom({ onClose, onSuccess }) {
     fetchJson(getAccessTokenSilently, '/tags')
       .then((data) => {
         if (!isMounted) return;
-        setAllTags(data.all_tags || data);
+        setAllTags(data.tags || data);
       })
       .catch((error) => {
         console.error('Failed to load tags', error);
