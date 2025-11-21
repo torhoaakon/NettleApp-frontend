@@ -146,7 +146,19 @@ function AdminRoleManager({ onClose, setTopBarWidget }) {
               <tr key={user.id}>
                 <td>
                   <div className="user-ident">
-                    <div className="user-email">{user.email || '(no email)'}</div>
+                    {user.picture && (
+                      <img
+                        src={user.picture}
+                        alt={user.name || user.email || 'User'}
+                        className="user-avatar"
+                      />
+                    )}
+                    <div>
+                      <div className="user-name">{user.name || '(no name)'}</div>
+                      <div className="user-email">{user.email || '(no email)'}</div>
+                    </div>
+                  </div>
+                  <div className="user-auth">
                     <div className="user-subject">{user.auth_provider} | {user.auth_subject}</div>
                   </div>
                 </td>

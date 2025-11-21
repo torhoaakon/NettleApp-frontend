@@ -51,6 +51,30 @@
   color: #555;
 }
 
+.user-ident {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.user-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid #d0d4cc;
+}
+
+.user-name {
+  font-weight: 700;
+}
+
+.user-auth {
+  font-size: 12px;
+  color: #666;
+  margin-top: 4px;
+}
+
 .role-chips {
   display: flex;
   flex-wrap: wrap;
