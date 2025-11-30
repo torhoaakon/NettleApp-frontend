@@ -29,6 +29,8 @@ function MainPageList({ setViewState, setTopBarWidget, isAdmin }) {
       if (search.trim()) {
         params.set('search', search.trim());
       }
+      params.set('sort', 'updated');
+      params.set('direction', 'desc');
       if (selectedTags.length) {
         params.set('tags', selectedTags.join(','));
       }

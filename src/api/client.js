@@ -40,17 +40,20 @@ export const normalizeEntry = (entry) => {
     entry.image_url ||
     iconUrls.default ||
     '';
-  const created =
-    entry.created_at ||
-    entry.timestamp ||
-    null;
-  const timeAdded = entry.time_added || formatTimestamp(created);
+  const created = entry.created_at || entry.timestamp || null;
+  const lastModified = entry.last_modified || null;
+  const timeAdded = entry.time_added || formatTimestamp(lastModified || created);
+  const createdBy = entry.created_by || null;
+  const ownerName =
+    (createdBy && (createdBy.name || createdBy.email || createdBy.id)) ||
+    entry.owner ||
+    'Unknown';
 
   return {
     id: entry.id || entry._id,
     name: entry.name,
     description: entry.description || '',
-    owner: entry.created_by || entry.owner || 'Unknown',
+    owner: ownerName,
     time_added: timeAdded,
     image_url: imageUrl,
     tags: entry.tags || [],
