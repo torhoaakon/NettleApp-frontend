@@ -13,7 +13,8 @@ function IndexPage() {
   const { isAuthenticated, isLoading, getAccessTokenSilently } = useAuth0();
 
   const initViewState = { type: 'list' };
-  const [viewState, setViewState] = useState(initViewState);
+  const [historyStack, setHistoryStack] = useState([initViewState]);
+  const viewState = historyStack[historyStack.length - 1] || initViewState;
 
   const [flash, setFlash] = useState(null);
 
@@ -41,6 +42,39 @@ function IndexPage() {
     return <div>Loading...</div>;
   }
 
+  useEffect(() => {
+    // Initialize browser history with current stack
+    window.history.replaceState({ stack: historyStack }, '', window.location.pathname);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    const handlePopState = (event) => {
+      const stack = event.state?.stack;
+      if (Array.isArray(stack) && stack.length) {
+        setHistoryStack(stack);
+      } else {
+        setHistoryStack([initViewState]);
+        window.history.replaceState({ stack: [initViewState] }, '', window.location.pathname);
+      }
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const navigateTo = (nextView) => {
+    setHistoryStack((prev) => {
+      const nextStack = [...prev, nextView];
+      window.history.pushState({ stack: nextStack }, '', window.location.pathname);
+      return nextStack;
+    });
+  };
+
+  const goBack = () => {
+    if (historyStack.length > 1) {
+      window.history.back();
+    }
+  };
+
   // Show login page if not authenticated
   if (!isAuthenticated) {
     return (
@@ -55,7 +89,7 @@ function IndexPage() {
       return (
         <Layout topBarWidget={topBarWidget} flash={flash}>
           <NewEntryForm
-            onClose={() => setViewState({ type: 'list' })}
+            onClose={goBack}
             onSuccess={(message) => setFlash(message)}
           />
         </Layout>
@@ -65,7 +99,7 @@ function IndexPage() {
         <Layout topBarWidget={topBarWidget} flash={flash}>
           <EditEntryForm
             entry={viewState.entry}
-            onClose={() => setViewState({ type: 'list' })}
+            onClose={goBack}
             onSuccess={(message) => setFlash(message)}
           />
         </Layout>
@@ -80,7 +114,7 @@ function IndexPage() {
       return (
         <Layout topBarWidget={topBarWidget} flash={flash}>
           <NewEntryForm
-            onClose={() => setViewState({ type: 'list' })}
+            onClose={goBack}
             onSuccess={(message) => setFlash(message)}
           />
         </Layout>
@@ -89,7 +123,7 @@ function IndexPage() {
       return (
         <Layout topBarWidget={topBarWidget} flash={flash}>
           <MainPageList
-            setViewState={setViewState}
+            navigateTo={navigateTo}
             setTopBarWidget={setTopBarWidget}
             isAdmin={!!profile?.is_admin}
           />
@@ -99,7 +133,7 @@ function IndexPage() {
       return (
         <Layout topBarWidget={topBarWidget} flash={flash}>
           <AdminRoleManager
-            onClose={() => setViewState({ type: 'list' })}
+            onClose={goBack}
             setTopBarWidget={setTopBarWidget}
           />
         </Layout>

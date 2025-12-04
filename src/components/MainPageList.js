@@ -5,7 +5,7 @@ import './MainPageList.css';
 import SearchBar from './SearchBar';
 import { fetchJson, normalizeEntry } from '../api/client';
 
-function MainPageList({ setViewState, setTopBarWidget, isAdmin }) {
+function MainPageList({ navigateTo, setTopBarWidget, isAdmin }) {
   const { getAccessTokenSilently } = useAuth0();
   const [search, setSearch] = useState('');
   const [entries, setEntries] = useState([]);
@@ -70,12 +70,12 @@ function MainPageList({ setViewState, setTopBarWidget, isAdmin }) {
     <div className="index-page">
 
       <form onSubmit={handleSearchSubmit} className="filter-form">
-        <a onClick={() => setViewState({ type: 'new' })} className="new-entry-button">+ New Entry</a>
+        <a onClick={() => navigateTo({ type: 'new' })} className="new-entry-button">+ New Entry</a>
         {isAdmin && (
           <button
             type="button"
             className="new-entry-button"
-            onClick={() => setViewState({ type: 'adminRoles' })}
+            onClick={() => navigateTo({ type: 'adminRoles' })}
             style={{ marginLeft: '8px' }}
           >
             Manage Roles
@@ -97,7 +97,7 @@ function MainPageList({ setViewState, setTopBarWidget, isAdmin }) {
                 <div className="entry-title">
                   <a href="#" onClick={(e) => {
                     e.preventDefault();
-                    setViewState({ type: 'editEntry', entry: entry });
+                    navigateTo({ type: 'editEntry', entry: entry });
                   }}>{entry.name}</a>
                 </div>
                 <div className="entry-meta">
