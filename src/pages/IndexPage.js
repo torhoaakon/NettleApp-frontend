@@ -68,8 +68,23 @@ function IndexPage() {
     return <div>Loading...</div>;
   }
 
+  const viewsEqual = (a, b) => {
+    if (!a || !b) return false;
+    if (a.type !== b.type) return false;
+    if (a.type === 'editEntry') {
+      const left = a.entry?.id || a.entry?._id;
+      const right = b.entry?.id || b.entry?._id;
+      return left && right && left === right;
+    }
+    return true;
+  };
+
   const navigateTo = (nextView) => {
     setHistoryStack((prev) => {
+      const current = prev[prev.length - 1] || initViewState;
+      if (viewsEqual(current, nextView)) {
+        return prev;
+      }
       const nextStack = [...prev, nextView];
       window.history.pushState(
         { stackIndex: nextStack.length - 1 },
