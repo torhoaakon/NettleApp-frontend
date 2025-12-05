@@ -73,9 +73,10 @@ function MainPageList({ navigateTo, setTopBarWidget, isAdmin }) {
         <button
           type="button"
           onClick={() => navigateTo({ type: 'new' })}
-          className="new-entry-button"
+          className="new-entry-button inline-flex items-center gap-2 rounded-md bg-emerald-600 px-3 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 active:bg-emerald-800"
         >
-          + New Entry
+          <span className="text-lg leading-none">＋</span>
+          <span>New Entry</span>
         </button>
         {isAdmin && (
           <button
