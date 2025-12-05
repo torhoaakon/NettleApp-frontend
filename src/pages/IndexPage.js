@@ -14,6 +14,7 @@ function IndexPage() {
 
   const initViewState = { type: 'list' };
   const [historyStack, setHistoryStack] = useState([initViewState]);
+
   const viewState = historyStack[historyStack.length - 1] || initViewState;
 
   const [flash, setFlash] = useState(null);
@@ -37,11 +38,6 @@ function IndexPage() {
     })();
   }, [isAuthenticated, getAccessTokenSilently]);
 
-  // Show loading spinner while Auth0 is loading
-  if (isLoading) {
-    return <div>Loading...</div>;
-  }
-
   useEffect(() => {
     // Initialize browser history with current stack
     window.history.replaceState({ stack: historyStack }, '', window.location.pathname);
@@ -50,6 +46,7 @@ function IndexPage() {
   useEffect(() => {
     const handlePopState = (event) => {
       const stack = event.state?.stack;
+
       if (Array.isArray(stack) && stack.length) {
         setHistoryStack(stack);
       } else {
@@ -60,6 +57,12 @@ function IndexPage() {
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
+
+
+  // Show loading spinner while Auth0 is loading
+  if (isLoading) {
+    return <div>Loading...</div>;
+  }
 
   const navigateTo = (nextView) => {
     setHistoryStack((prev) => {
