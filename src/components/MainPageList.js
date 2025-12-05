@@ -70,7 +70,13 @@ function MainPageList({ navigateTo, setTopBarWidget, isAdmin }) {
     <div className="index-page">
 
       <form onSubmit={handleSearchSubmit} className="filter-form">
-        <a onClick={() => navigateTo({ type: 'new' })} className="new-entry-button">+ New Entry</a>
+        <button
+          type="button"
+          onClick={() => navigateTo({ type: 'new' })}
+          className="new-entry-button"
+        >
+          + New Entry
+        </button>
         {isAdmin && (
           <button
             type="button"

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useAuth0 } from "@auth0/auth0-react";
 import Layout from '../components/Layout';
 import NewEntryForm from '../components/NewEntryForm';
@@ -14,6 +14,7 @@ function IndexPage() {
 
   const initViewState = { type: 'list' };
   const [historyStack, setHistoryStack] = useState([initViewState]);
+  const stackRef = useRef(historyStack);
 
   const viewState = historyStack[historyStack.length - 1] || initViewState;
 
@@ -44,13 +45,23 @@ function IndexPage() {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
+    stackRef.current = historyStack;
+  }, [historyStack]);
+
+  useEffect(() => {
     const handlePopState = (event) => {
       const idxRaw = event.state?.stackIndex;
       const idx = Number.isInteger(idxRaw) ? idxRaw : 0;
       if (idx >= 0) {
-        setHistoryStack((prev) => prev.slice(0, Math.min(prev.length, idx + 1)));
+        setHistoryStack((prev) => {
+          const next = prev.slice(0, Math.min(prev.length, idx + 1));
+          stackRef.current = next;
+          return next;
+        });
       } else {
-        setHistoryStack([initViewState]);
+        const reset = [initViewState];
+        setHistoryStack(reset);
+        stackRef.current = reset;
         window.history.replaceState(
           { stackIndex: 0 },
           '',
@@ -80,23 +91,23 @@ function IndexPage() {
   };
 
   const navigateTo = (nextView) => {
-    setHistoryStack((prev) => {
-      const current = prev[prev.length - 1] || initViewState;
-      if (viewsEqual(current, nextView)) {
-        return prev;
-      }
-      const nextStack = [...prev, nextView];
-      window.history.pushState(
-        { stackIndex: nextStack.length - 1 },
-        '',
-        window.location.pathname
-      );
-      return nextStack;
-    });
+    const currentStack = stackRef.current;
+    const current = currentStack[currentStack.length - 1] || initViewState;
+    if (viewsEqual(current, nextView)) {
+      return;
+    }
+    const nextStack = [...currentStack, nextView];
+    stackRef.current = nextStack;
+    setHistoryStack(nextStack);
+    window.history.pushState(
+      { stackIndex: nextStack.length - 1 },
+      '',
+      window.location.pathname
+    );
   };
 
   const goBack = () => {
-    if (historyStack.length > 1) {
+    if (stackRef.current.length > 1) {
       window.history.back();
     }
   };
