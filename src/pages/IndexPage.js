@@ -39,19 +39,23 @@ function IndexPage() {
   }, [isAuthenticated, getAccessTokenSilently]);
 
   useEffect(() => {
-    // Initialize browser history with current stack
-    window.history.replaceState({ stack: historyStack }, '', window.location.pathname);
+    // Initialize browser history with current stack index
+    window.history.replaceState({ stackIndex: 0 }, '', window.location.pathname);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const handlePopState = (event) => {
-      const stack = event.state?.stack;
-
-      if (Array.isArray(stack) && stack.length) {
-        setHistoryStack(stack);
+      const idxRaw = event.state?.stackIndex;
+      const idx = Number.isInteger(idxRaw) ? idxRaw : 0;
+      if (idx >= 0) {
+        setHistoryStack((prev) => prev.slice(0, Math.min(prev.length, idx + 1)));
       } else {
         setHistoryStack([initViewState]);
-        window.history.replaceState({ stack: [initViewState] }, '', window.location.pathname);
+        window.history.replaceState(
+          { stackIndex: 0 },
+          '',
+          window.location.pathname
+        );
       }
     };
     window.addEventListener('popstate', handlePopState);
@@ -67,7 +71,11 @@ function IndexPage() {
   const navigateTo = (nextView) => {
     setHistoryStack((prev) => {
       const nextStack = [...prev, nextView];
-      window.history.pushState({ stack: nextStack }, '', window.location.pathname);
+      window.history.pushState(
+        { stackIndex: nextStack.length - 1 },
+        '',
+        window.location.pathname
+      );
       return nextStack;
     });
   };
