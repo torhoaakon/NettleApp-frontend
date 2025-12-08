@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import './FormBox.css';
 
 function FormBox({ onClose, children }) {
     const [isOpen, setIsOpen] = useState(true);
@@ -23,10 +22,10 @@ function FormBox({ onClose, children }) {
     if (!isOpen) return null;
 
     return (
-        <div className="formbox-container">
-            <div className="form-box">
+        <div className="flex items-center justify-center">
+            <div className="relative w-full max-w-xl rounded-xl bg-surface p-6 shadow-lg ring-1 ring-border/80">
                 <button
-                  className="close-btn"
+                  className="absolute -left-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-full text-muted hover:bg-border/70 focus:outline-none focus:ring-2 focus:ring-primary"
                   onClick={onClose}
                   aria-label="Cancel"
                   type="button"
