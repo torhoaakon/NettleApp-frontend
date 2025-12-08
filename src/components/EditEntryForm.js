@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth0 } from "@auth0/auth0-react";
 import TagSelector from './TagSelector';
-import './EditEntryForm.css';
 import FormBox from './FormBox';
 import { AUDIENCE_OPTIONS, DEFAULT_AUDIENCE, apiFetch, fetchJson } from '../api/client';
 
@@ -120,38 +119,84 @@ function EditEntryForm({ entry, onClose, onSuccess }) {
     <FormBox onClose={onClose}>
 
 
-      <h2>Edit Entry</h2>
-      <form onSubmit={handleSubmit}>
-        <label>Title:</label>
-        <input type="text" value={name} onChange={e => setName(e.target.value)} required />
-
-        <label>Description:</label>
-        <textarea value={description} onChange={e => setDescription(e.target.value)} rows="4" required />
-
-        <label>Audiences:</label>
-        <div className="audience-selector">
-          {AUDIENCE_OPTIONS.map((audience) => (
-            <label key={audience} className="audience-option">
-              <input
-                type="checkbox"
-                checked={audiences.includes(audience)}
-                onChange={() => toggleAudience(audience)}
-              />
-              {audience}
-            </label>
-          ))}
+      <h2 className="mb-4 text-center text-xl font-semibold text-muted">Edit Entry</h2>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="space-y-2">
+          <label className="block text-sm font-semibold text-muted">Title</label>
+          <input
+            type="text"
+            value={name}
+            onChange={e => setName(e.target.value)}
+            required
+            className="w-full rounded-lg border border-border/80 bg-white px-3 py-2 text-muted shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40"
+          />
         </div>
 
-        <label>Tags:</label>
-        <TagSelector tags={allTags} selectedTags={tags} onToggleTag={toggleTag} />
+        <div className="space-y-2">
+          <label className="block text-sm font-semibold text-muted">Description</label>
+          <textarea
+            value={description}
+            onChange={e => setDescription(e.target.value)}
+            rows="4"
+            required
+            className="w-full rounded-lg border border-border/80 bg-white px-3 py-2 text-muted shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40"
+          />
+        </div>
 
-        <label>Change Image:</label>
-        <input type="file" accept="image/*" onChange={handleImageChange} />
-        {previewUrl && <img src={previewUrl} alt="preview" style={{ maxWidth: '100%', marginTop: '10px' }} />}
+        <div className="space-y-2">
+          <label className="block text-sm font-semibold text-muted">Audiences</label>
+          <div className="flex flex-wrap gap-3">
+            {AUDIENCE_OPTIONS.map((audience) => (
+              <label key={audience} className="flex items-center gap-2 text-sm text-muted">
+                <input
+                  type="checkbox"
+                  checked={audiences.includes(audience)}
+                  onChange={() => toggleAudience(audience)}
+                  className="h-4 w-4 rounded border-border text-primary focus:ring-primary"
+                />
+                {audience}
+              </label>
+            ))}
+          </div>
+        </div>
 
-        <div className="button-row">
-          <button type="submit" disabled={submitting}>Save Changes</button>
-          <button type="button" className="delete-button" onClick={handleDelete}>Delete Entry</button>
+        <div className="space-y-2">
+          <label className="block text-sm font-semibold text-muted">Tags</label>
+          <TagSelector tags={allTags} selectedTags={tags} onToggleTag={toggleTag} />
+        </div>
+
+        <div className="space-y-2">
+          <label className="block text-sm font-semibold text-muted">Change Image</label>
+          <input
+            type="file"
+            accept="image/*"
+            onChange={handleImageChange}
+            className="w-full text-sm text-muted"
+          />
+          {previewUrl && (
+            <img
+              src={previewUrl}
+              alt="preview"
+              className="mt-2 max-h-40 w-full rounded-lg object-cover shadow-sm"
+            />
+          )}
+        </div>
+
+        <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <button
+            type="submit"
+            disabled={submitting}
+            className="inline-flex w-full items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:brightness-95 active:brightness-90 disabled:opacity-60 sm:w-auto"
+          >
+            Save Changes
+          </button>
+          <button
+            type="button"
+            className="inline-flex w-full items-center justify-center rounded-md bg-red-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-red-700 active:bg-red-800 sm:w-auto"
+            onClick={handleDelete}
+          >
+            Delete Entry
+          </button>
         </div>
       </form>
     </FormBox>
