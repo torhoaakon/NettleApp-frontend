@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useAuth0 } from "@auth0/auth0-react";
 import TagSelector from './TagSelector';
-import './MainPageList.css';
 import SearchBar from './SearchBar';
 import { fetchJson, normalizeEntry } from '../api/client';
 
@@ -67,27 +66,30 @@ function MainPageList({ navigateTo, setTopBarWidget, isAdmin }) {
   }, [search, setSearch, handleSearchSubmit, setTopBarWidget]);
 
   return (
-    <div className="index-page">
-
-      <form onSubmit={handleSearchSubmit} className="filter-form">
-        <button
-          type="button"
-          onClick={() => navigateTo({ type: 'new' })}
-          className="new-entry-button inline-flex items-center gap-2 rounded-md bg-emerald-600 px-3 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 active:bg-emerald-800"
-        >
-          <span className="text-lg leading-none">＋</span>
-          <span>New Entry</span>
-        </button>
-        {isAdmin && (
+    <div className="min-h-screen bg-bg px-4 pb-10 pt-6">
+      <form
+        onSubmit={handleSearchSubmit}
+        className="mx-auto flex max-w-5xl flex-col gap-4 rounded-lg bg-surface/80 p-4 shadow-sm ring-1 ring-border/60 backdrop-blur"
+      >
+        <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
-            className="new-entry-button"
-            onClick={() => navigateTo({ type: 'adminRoles' })}
-            style={{ marginLeft: '8px' }}
+            onClick={() => navigateTo({ type: 'new' })}
+            className="new-entry-button inline-flex items-center gap-2 rounded-md bg-primary px-3 py-2 text-sm font-semibold text-white shadow-sm transition hover:brightness-95 active:brightness-90"
           >
-            Manage Roles
+            <span className="text-lg leading-none">＋</span>
+            <span>New Entry</span>
           </button>
-        )}
+          {isAdmin && (
+            <button
+              type="button"
+              className="new-entry-button inline-flex items-center gap-2 rounded-md border border-transparent bg-secondary px-3 py-2 text-sm font-semibold text-white shadow-sm transition hover:brightness-95 active:brightness-90"
+              onClick={() => navigateTo({ type: 'adminRoles' })}
+            >
+              Manage Roles
+            </button>
+          )}
+        </div>
 
         <TagSelector
           tags={allTags}
@@ -96,37 +98,56 @@ function MainPageList({ navigateTo, setTopBarWidget, isAdmin }) {
         />
       </form>
 
-      <div className="forum-container">
-        {entries.map(entry => (
-          <div key={entry.id} className="entry">
-            <div className="entry-body">
-              <div className="entry-text">
-                <div className="entry-title">
-                  <a href="#" onClick={(e) => {
-                    e.preventDefault();
-                    navigateTo({ type: 'editEntry', entry: entry });
-                  }}>{entry.name}</a>
+      <div className="mx-auto mt-6 flex max-w-5xl flex-col gap-4">
+        {entries.map((entry) => (
+          <article
+            key={entry.id}
+            className="rounded-xl border border-border/80 bg-surface p-4 shadow-sm"
+          >
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+              <div className="flex-1 space-y-2">
+                <div className="text-lg font-semibold text-muted">
+                  <a
+                    href="#"
+                    className="text-primary hover:underline"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      navigateTo({ type: 'editEntry', entry: entry });
+                    }}
+                  >
+                    {entry.name}
+                  </a>
                 </div>
-                <div className="entry-meta">
-                  Posted by <strong>{entry.owner}</strong> on {entry.time_added}
+                <div className="text-sm text-muted/80">
+                  Posted by <span className="font-semibold">{entry.owner}</span>{' '}
+                  on <span className="font-medium">{entry.time_added}</span>
                 </div>
-                <div className="entry-content">
-                  {entry.description}
-                </div>
+                <div className="text-base text-muted/90">{entry.description}</div>
               </div>
               {entry.image_url && (
-                <div className="entry-image">
-                  <img src={entry.image_url} />
+                <div className="shrink-0">
+                  <img
+                    src={entry.image_url}
+                    alt={entry.name}
+                    className="h-24 w-24 rounded-lg object-cover shadow-sm"
+                  />
                 </div>
               )}
             </div>
-            <div className="entry-tags">
-              Tags:
-              {entry.tags.map(tag => (
-                <span key={tag} className="tag">{tag}</span>
-              ))}
-            </div>
-          </div>
+            {entry.tags.length > 0 && (
+              <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-muted/80">
+                <span className="font-semibold text-muted">Tags:</span>
+                {entry.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded-full bg-border/60 px-3 py-1 text-xs font-semibold text-muted/90"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            )}
+          </article>
         ))}
       </div>
     </div>
