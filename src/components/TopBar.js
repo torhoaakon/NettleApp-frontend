@@ -18,7 +18,7 @@ const TopBar = ({ widget }) => {
   }, []);
 
   return (
-    <header className="flex items-center justify-between bg-surface2 px-4 py-2 shadow-sm ring-1 ring-border/70">
+    <header className="relative z-40 flex items-center justify-between bg-surface2 px-4 py-2 shadow-sm ring-1 ring-border/70">
       <button
         className="inline-flex items-center justify-center rounded-md p-2 text-muted hover:bg-border/60 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-surface"
         aria-label="Open menu"
@@ -44,7 +44,7 @@ const TopBar = ({ widget }) => {
               onClick={() => setMenuOpen((open) => !open)}
             />
             {menuOpen && (
-              <div className="absolute right-0 mt-2 w-56 overflow-hidden rounded-xl border border-border/80 bg-surface shadow-lg ring-1 ring-border/80">
+              <div className="absolute right-0 mt-2 w-56 overflow-hidden rounded-xl border border-border/80 bg-surface shadow-lg ring-1 ring-border/80 z-50">
                 <div className="px-4 py-3">
                   <div className="text-sm font-semibold text-muted">
                     {user.name || 'Your Profile'}
@@ -52,14 +52,14 @@ const TopBar = ({ widget }) => {
                   <div className="text-xs text-muted/70 truncate">{user.email}</div>
                 </div>
                 <div className="border-t border-border/70">
-                  <button className="user-menu-item w-full px-4 py-3 text-left text-sm text-muted hover:bg-border/50">
+                  <button className="w-full px-4 py-3 text-left text-sm text-muted hover:bg-border/50">
                     Your Profile
                   </button>
-                  <button className="user-menu-item w-full px-4 py-3 text-left text-sm text-muted hover:bg-border/50">
+                  <button className="w-full px-4 py-3 text-left text-sm text-muted hover:bg-border/50">
                     Settings
                   </button>
                   <button
-                    className="user-menu-item w-full px-4 py-3 text-left text-sm font-semibold text-primary hover:bg-border/50"
+                    className="w-full px-4 py-3 text-left text-sm font-semibold text-primary hover:bg-border/50"
                     onClick={() =>
                       logout({
                         logoutParams: { returnTo: window.location.origin },
