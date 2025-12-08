@@ -24,7 +24,13 @@ function Layout({ topBarWidget, flash, children }) {
   // <script src="https://kit.fontawesome.com/70a51386c2.js" crossOrigin="anonymous"></script>
 
   return (
-    <div style={{ backgroundColor: '#d9ead3', minHeight: '100vh' }}>
+    <div
+      style={{
+        backgroundColor: '#d9ead3',
+        backgroundImage: 'linear-gradient(#d8b9a4 0 64px, #d9ead3 64px 100%)',
+        minHeight: '100vh',
+      }}
+    >
       <meta charSet="UTF-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1" />
       <link rel="icon" href="/imgs/Logo_mini.svg" />
