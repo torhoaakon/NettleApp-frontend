@@ -52,6 +52,50 @@ export default function FormBox({ onClose, children }) {
     );
 }
 
+const resizeImage = (file, maxSize) =>
+    new Promise((resolve) => {
+        const img = new Image();
+        const canvas = document.createElement('canvas');
+        const reader = new FileReader();
+
+        reader.onload = (e) => {
+            img.src = e.target.result;
+        };
+
+        img.onload = () => {
+            const scale = Math.min(maxSize / img.width, maxSize / img.height, 1);
+            const width = img.width * scale;
+            const height = img.height * scale;
+
+            canvas.width = width;
+            canvas.height = height;
+            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+
+            canvas.toBlob((blob) => {
+                resolve(blob);
+            }, 'image/jpeg', 0.85);
+        };
+
+        reader.readAsDataURL(file);
+    });
+
+export function useImageField(initialPreview = null, maxSize = 1024) {
+    const [file, setFile] = useState(null);
+    const [previewUrl, setPreviewUrl] = useState(initialPreview);
+    const [originalFilename, setOriginalFilename] = useState(null);
+
+    const handleFileChange = async (e) => {
+        const selected = e.target.files?.[0];
+        if (!selected) return;
+        setOriginalFilename(selected.name);
+        const resized = await resizeImage(selected, maxSize);
+        setFile(resized);
+        setPreviewUrl(URL.createObjectURL(resized));
+    };
+
+    return { file, previewUrl, originalFilename, handleFileChange };
+}
+
 export function TextField({
     label,
     id,

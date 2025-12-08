@@ -1,16 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth0 } from "@auth0/auth0-react";
 import TagSelector from '../components/TagSelector';
-import FormBox, { AudienceSelector, FormHeading, ImageUpload, TextField } from './FormBox';
+import FormBox, { AudienceSelector, FormHeading, ImageUpload, TextField, useImageField } from './FormBox';
 import { AUDIENCE_OPTIONS, DEFAULT_AUDIENCE, apiFetch, fetchJson } from '../api/client';
 
 function NewEntryFrom({ onClose, onSuccess }) {
   const { getAccessTokenSilently } = useAuth0();
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [image, setImage] = useState(null);
-  const [previewUrl, setPreviewUrl] = useState(null);
-  const [originalFilename, setOriginalFilename] = useState(null);
+  const { file: image, previewUrl, originalFilename, handleFileChange } = useImageField(null, 1024);
 
   const [allTags, setAllTags] = useState([]);
   const [selectedTags, setSelectedTags] = useState([]);
@@ -44,46 +42,6 @@ function NewEntryFrom({ onClose, onSuccess }) {
         ? prev.filter((id) => id !== audience)
         : [...prev, audience]
     );
-  };
-
-  const handleImageChange = async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    setOriginalFilename(file.name);
-
-    const resized = await resizeImage(file, 1024);
-    setImage(resized);
-
-    const preview = URL.createObjectURL(resized);
-    setPreviewUrl(preview);
-  };
-
-  const resizeImage = (file, maxSize) => {
-    return new Promise((resolve) => {
-      const img = new Image();
-      const canvas = document.createElement('canvas');
-      const reader = new FileReader();
-
-      reader.onload = (e) => {
-        img.src = e.target.result;
-      };
-
-      img.onload = () => {
-        const scale = Math.min(maxSize / img.width, maxSize / img.height, 1);
-        const width = img.width * scale;
-        const height = img.height * scale;
-
-        canvas.width = width;
-        canvas.height = height;
-        canvas.getContext('2d').drawImage(img, 0, 0, width, height);
-
-        canvas.toBlob((blob) => {
-          resolve(blob);
-        }, 'image/jpeg', 0.85); // use JPEG and reasonable quality
-      };
-
-      reader.readAsDataURL(file);
-    });
   };
 
   const handleSubmit = async (e) => {
@@ -157,7 +115,7 @@ function NewEntryFrom({ onClose, onSuccess }) {
         <ImageUpload
           id="image"
           label="Take or Upload a photo"
-          onChange={handleImageChange}
+          onChange={handleFileChange}
           previewUrl={previewUrl}
         />
 
