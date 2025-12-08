@@ -6,12 +6,15 @@ module.exports = {
       colors: {
         bg: '#d9ead3', // page base
         surface: '#f7f5ef', // warm off-white for cards
+        surface2: '#d8b9a4', // warmer bar/rail background
         primary: '#d96e1f', // rich orange
         secondary: '#3f7b2f', // deep leaf green
         accent: '#3271c2', // butterfly wing blue spots
         warning: '#e4b04c', // optional highlight
         muted: '#4a3a32', // warm brown/black for text/icons
         border: '#c7d3c2', // soft neutral for dividers
+
+        surface2: '#d8b9a4',
       },
     },
   },
