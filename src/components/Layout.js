@@ -1,7 +1,6 @@
-import React, {useState, useEffect } from 'react';
+import React from 'react';
 import { useAuth0 } from "@auth0/auth0-react";
 
-import './Layout.css';
 import AuthButtons from './AuthButton';
 import TopBar from './TopBar';
 
@@ -24,13 +23,7 @@ function Layout({ topBarWidget, flash, children }) {
   // <script src="https://kit.fontawesome.com/70a51386c2.js" crossOrigin="anonymous"></script>
 
   return (
-    <div
-      style={{
-        backgroundColor: '#d9ead3',
-        backgroundImage: 'linear-gradient(#d8b9a4 0 64px, #d9ead3 64px 100%)',
-        minHeight: '100vh',
-      }}
-    >
+    <div className="min-h-screen bg-bg">
       <meta charSet="UTF-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1" />
       <link rel="icon" href="/imgs/Logo_mini.svg" />
@@ -38,9 +31,9 @@ function Layout({ topBarWidget, flash, children }) {
       <title>{ title }</title>
 
 
-      { isAuthenticated ?  <TopBar widget={ topBarWidget }/> : <div className="top-bar-placeholder" /> }
+      { isAuthenticated ?  <TopBar widget={ topBarWidget }/> : <div className="h-12" /> }
 
-      <div className="page-container">
+      <div className="mx-auto w-full max-w-5xl px-4 py-6">
 
 
         {children}
