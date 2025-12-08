@@ -15,7 +15,7 @@ const SearchBar = ({ search, setSearch, onSearch }) => (
     />
     <button
       type="submit"
-      className="filter-button flex h-10 w-10 items-center justify-center bg-accent text-white transition hover:brightness-95 active:brightness-90"
+      className="filter-button flex h-10 w-10 items-center justify-center bg-primary text-white transition hover:brightness-95 active:brightness-90"
       aria-label="Search"
     >
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
