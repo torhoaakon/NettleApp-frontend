@@ -9,25 +9,11 @@ function Layout({ topBarWidget, flash, children }) {
 
   const { user, isAuthenticated } = useAuth0();
 
-
-  // useEffect(() => {
-  //   const msg = sessionStorage.getItem('flash');
-  //   if (msg) {
-  //     setFlash(msg);
-  //     sessionStorage.removeItem('flash');
-  //   }
-  // }, []);
-
-
-  // <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" />
-  // <script src="https://kit.fontawesome.com/70a51386c2.js" crossOrigin="anonymous"></script>
-
   return (
     <div className="min-h-screen bg-bg">
       <meta charSet="UTF-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1" />
       <link rel="icon" href="/imgs/Logo_mini.svg" />
-      {/* <link rel="stylesheet" href="/styles.css" /> */}
       <title>{ title }</title>
 
 

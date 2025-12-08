@@ -13,8 +13,6 @@ module.exports = {
         warning: '#e4b04c', // optional highlight
         muted: '#4a3a32', // warm brown/black for text/icons
         border: '#c7d3c2', // soft neutral for dividers
-
-        surface2: '#d8b9a4',
       },
     },
   },
