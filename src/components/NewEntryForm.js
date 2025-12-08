@@ -116,42 +116,89 @@ function NewEntryFrom({ onClose, onSuccess }) {
 
   return (
     <FormBox onClose={onClose}>
-          <h2>Add New Entry</h2>
-          <form onSubmit={handleSubmit} encType="multipart/form-data">
-            <label htmlFor="name">Title:</label>
-            <input type="text" id="name" name="name" value={name} onChange={(e) => setName(e.target.value)} required />
+      <h2 className="mb-4 text-center text-xl font-semibold text-muted">Add New Entry</h2>
+      <form onSubmit={handleSubmit} encType="multipart/form-data" className="space-y-4">
+        <div className="space-y-2">
+          <label htmlFor="name" className="block text-sm font-semibold text-muted">Title</label>
+          <input
+            type="text"
+            id="name"
+            name="name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+            className="w-full rounded-lg border border-border/80 bg-white px-3 py-2 text-muted shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40"
+          />
+        </div>
 
-            <label htmlFor="description">Description:</label>
-            <textarea id="description" name="description" rows="4" value={description} onChange={(e) => setDescription(e.target.value)} required />
+        <div className="space-y-2">
+          <label htmlFor="description" className="block text-sm font-semibold text-muted">Description</label>
+          <textarea
+            id="description"
+            name="description"
+            rows="4"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            required
+            className="w-full rounded-lg border border-border/80 bg-white px-3 py-2 text-muted shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40"
+          />
+        </div>
 
-            <label htmlFor="audiences">Audiences:</label>
-            <div className="audience-selector">
-              {AUDIENCE_OPTIONS.map((audience) => (
-                <label key={audience} className="audience-option">
-                  <input
-                    type="checkbox"
-                    checked={audienceIds.includes(audience)}
-                    onChange={() => toggleAudience(audience)}
-                  />
-                  {audience}
-                </label>
-              ))}
-            </div>
+        <div className="space-y-2">
+          <label htmlFor="audiences" className="block text-sm font-semibold text-muted">Audiences</label>
+          <div className="flex flex-wrap gap-3">
+            {AUDIENCE_OPTIONS.map((audience) => (
+              <label key={audience} className="flex items-center gap-2 text-sm text-muted">
+                <input
+                  type="checkbox"
+                  checked={audienceIds.includes(audience)}
+                  onChange={() => toggleAudience(audience)}
+                  className="h-4 w-4 rounded border-border text-primary focus:ring-primary"
+                />
+                {audience}
+              </label>
+            ))}
+          </div>
+        </div>
 
-            <label htmlFor="tags">Select Tags:</label>
-            <TagSelector
-              tags={allTags}
-              selectedTags={selectedTags}
-              onToggleTag={toggleTag}
+        <div className="space-y-2">
+          <label htmlFor="tags" className="block text-sm font-semibold text-muted">Select Tags</label>
+          <TagSelector
+            tags={allTags}
+            selectedTags={selectedTags}
+            onToggleTag={toggleTag}
+          />
+        </div>
+
+        <div className="space-y-2">
+          <label htmlFor="image" className="block text-sm font-semibold text-muted">Take or Upload a photo</label>
+          <input
+            type="file"
+            id="image"
+            name="image"
+            accept="image/*"
+            capture="environment"
+            onChange={handleImageChange}
+            className="w-full text-sm text-muted"
+          />
+          {previewUrl && (
+            <img
+              src={previewUrl}
+              alt="Preview"
+              className="mt-2 max-h-40 w-full rounded-lg object-cover shadow-sm"
             />
+          )}
+        </div>
 
-            <label htmlFor="image">Take or Upload a photo:</label>
-            <input type="file" id="image" name="image" accept="image/*" capture="environment" onChange={handleImageChange} />
-
-            {previewUrl && <img src={previewUrl} alt="Preview" style={{ maxWidth: '100%', marginTop: '10px' }} />}
-
-            <button type="submit">Submit Entry</button>
-          </form>
+        <div className="pt-2">
+          <button
+            type="submit"
+            className="inline-flex w-full items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:brightness-95 active:brightness-90"
+          >
+            Submit Entry
+          </button>
+        </div>
+      </form>
     </FormBox>
   );
 }
