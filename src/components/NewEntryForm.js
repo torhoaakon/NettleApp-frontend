@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth0 } from "@auth0/auth0-react";
 import TagSelector from '../components/TagSelector';
-import FormBox, { TextField } from './FormBox';
+import FormBox, { AudienceSelector, FormHeading, ImageUpload, TextField } from './FormBox';
 import { AUDIENCE_OPTIONS, DEFAULT_AUDIENCE, apiFetch, fetchJson } from '../api/client';
 
 function NewEntryFrom({ onClose, onSuccess }) {
@@ -116,7 +116,7 @@ function NewEntryFrom({ onClose, onSuccess }) {
 
   return (
     <FormBox onClose={onClose}>
-      <h2 className="mb-4 text-center text-xl font-semibold text-muted">Add New Entry</h2>
+      <FormHeading>Add New Entry</FormHeading>
       <form onSubmit={handleSubmit} encType="multipart/form-data" className="space-y-4">
         <TextField
           label="Title"
@@ -138,19 +138,11 @@ function NewEntryFrom({ onClose, onSuccess }) {
 
         <div className="space-y-2">
           <label htmlFor="audiences" className="block text-sm font-semibold text-muted">Audiences</label>
-          <div className="flex flex-wrap gap-3">
-            {AUDIENCE_OPTIONS.map((audience) => (
-              <label key={audience} className="flex items-center gap-2 text-sm text-muted">
-                <input
-                  type="checkbox"
-                  checked={audienceIds.includes(audience)}
-                  onChange={() => toggleAudience(audience)}
-                  className="h-4 w-4 rounded border-border text-primary focus:ring-primary"
-                />
-                {audience}
-              </label>
-            ))}
-          </div>
+          <AudienceSelector
+            options={AUDIENCE_OPTIONS}
+            selected={audienceIds}
+            onToggle={toggleAudience}
+          />
         </div>
 
         <div className="space-y-2">
@@ -162,25 +154,12 @@ function NewEntryFrom({ onClose, onSuccess }) {
           />
         </div>
 
-        <div className="space-y-2">
-          <label htmlFor="image" className="block text-sm font-semibold text-muted">Take or Upload a photo</label>
-          <input
-            type="file"
-            id="image"
-            name="image"
-            accept="image/*"
-            capture="environment"
-            onChange={handleImageChange}
-            className="w-full text-sm text-muted"
-          />
-          {previewUrl && (
-            <img
-              src={previewUrl}
-              alt="Preview"
-              className="mt-2 max-h-40 w-full rounded-lg object-cover shadow-sm"
-            />
-          )}
-        </div>
+        <ImageUpload
+          id="image"
+          label="Take or Upload a photo"
+          onChange={handleImageChange}
+          previewUrl={previewUrl}
+        />
 
         <div className="pt-2">
           <button

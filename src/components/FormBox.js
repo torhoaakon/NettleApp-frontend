@@ -96,3 +96,57 @@ export function TextField({
         </div>
     );
 }
+
+export function FormHeading({ children }) {
+    return (
+        <h2 className="mb-4 text-center text-xl font-semibold text-muted">
+            {children}
+        </h2>
+    );
+}
+
+export function AudienceSelector({ options, selected, onToggle }) {
+    return (
+        <div className="flex flex-wrap gap-3">
+            {options.map((audience) => (
+                <label key={audience} className="flex items-center gap-2 text-sm text-muted">
+                    <input
+                        type="checkbox"
+                        checked={selected.includes(audience)}
+                        onChange={() => onToggle(audience)}
+                        className="h-4 w-4 rounded border-border text-primary focus:ring-primary"
+                    />
+                    {audience}
+                </label>
+            ))}
+        </div>
+    );
+}
+
+export function ImageUpload({ id, label, onChange, previewUrl }) {
+    return (
+        <div className="space-y-2">
+            {label && (
+                <label htmlFor={id} className="block text-sm font-semibold text-muted">
+                    {label}
+                </label>
+            )}
+            <input
+                type="file"
+                id={id}
+                name={id}
+                accept="image/*"
+                capture="environment"
+                onChange={onChange}
+                className="w-full text-sm text-muted"
+            />
+            {previewUrl && (
+                <img
+                    src={previewUrl}
+                    alt="Preview"
+                    className="mt-2 max-h-40 w-full rounded-lg object-cover shadow-sm"
+                />
+            )}
+        </div>
+    );
+}

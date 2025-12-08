@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth0 } from "@auth0/auth0-react";
 import TagSelector from './TagSelector';
-import FormBox, { TextField } from './FormBox';
+import FormBox, { AudienceSelector, FormHeading, ImageUpload, TextField } from './FormBox';
 import { AUDIENCE_OPTIONS, DEFAULT_AUDIENCE, apiFetch, fetchJson } from '../api/client';
 
 function EditEntryForm({ entry, onClose, onSuccess }) {
@@ -119,7 +119,7 @@ function EditEntryForm({ entry, onClose, onSuccess }) {
     <FormBox onClose={onClose}>
 
 
-      <h2 className="mb-4 text-center text-xl font-semibold text-muted">Edit Entry</h2>
+      <FormHeading>Edit Entry</FormHeading>
       <form onSubmit={handleSubmit} className="space-y-4">
         <TextField
           label="Title"
@@ -141,19 +141,11 @@ function EditEntryForm({ entry, onClose, onSuccess }) {
 
         <div className="space-y-2">
           <label className="block text-sm font-semibold text-muted">Audiences</label>
-          <div className="flex flex-wrap gap-3">
-            {AUDIENCE_OPTIONS.map((audience) => (
-              <label key={audience} className="flex items-center gap-2 text-sm text-muted">
-                <input
-                  type="checkbox"
-                  checked={audiences.includes(audience)}
-                  onChange={() => toggleAudience(audience)}
-                  className="h-4 w-4 rounded border-border text-primary focus:ring-primary"
-                />
-                {audience}
-              </label>
-            ))}
-          </div>
+          <AudienceSelector
+            options={AUDIENCE_OPTIONS}
+            selected={audiences}
+            onToggle={toggleAudience}
+          />
         </div>
 
         <div className="space-y-2">
@@ -161,22 +153,12 @@ function EditEntryForm({ entry, onClose, onSuccess }) {
           <TagSelector tags={allTags} selectedTags={tags} onToggleTag={toggleTag} />
         </div>
 
-        <div className="space-y-2">
-          <label className="block text-sm font-semibold text-muted">Change Image</label>
-          <input
-            type="file"
-            accept="image/*"
-            onChange={handleImageChange}
-            className="w-full text-sm text-muted"
-          />
-          {previewUrl && (
-            <img
-              src={previewUrl}
-              alt="preview"
-              className="mt-2 max-h-40 w-full rounded-lg object-cover shadow-sm"
-            />
-          )}
-        </div>
+        <ImageUpload
+          id="edit-image"
+          label="Change Image"
+          onChange={handleImageChange}
+          previewUrl={previewUrl}
+        />
 
         <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <button
