@@ -51,3 +51,48 @@ export default function FormBox({ onClose, children }) {
         </div>
     );
 }
+
+export function TextField({
+    label,
+    id,
+    value,
+    onChange,
+    type = 'text',
+    required = false,
+    rows = 3,
+    placeholder = '',
+}) {
+    const inputClasses =
+        "w-full rounded-lg border border-border/80 bg-white px-3 py-2 text-muted shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40";
+
+    return (
+        <div className="space-y-2">
+            {label && (
+                <label htmlFor={id} className="block text-sm font-semibold text-muted">
+                    {label}
+                </label>
+            )}
+            {type === 'textarea' ? (
+                <textarea
+                    id={id}
+                    value={value}
+                    onChange={(e) => onChange(e.target.value)}
+                    rows={rows}
+                    required={required}
+                    placeholder={placeholder}
+                    className={inputClasses}
+                />
+            ) : (
+                <input
+                    id={id}
+                    type={type}
+                    value={value}
+                    onChange={(e) => onChange(e.target.value)}
+                    required={required}
+                    placeholder={placeholder}
+                    className={inputClasses}
+                />
+            )}
+        </div>
+    );
+}

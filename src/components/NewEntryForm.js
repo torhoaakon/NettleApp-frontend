@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth0 } from "@auth0/auth0-react";
 import TagSelector from '../components/TagSelector';
-import FormBox from './FormBox';
+import FormBox, { TextField } from './FormBox';
 import { AUDIENCE_OPTIONS, DEFAULT_AUDIENCE, apiFetch, fetchJson } from '../api/client';
 
 function NewEntryFrom({ onClose, onSuccess }) {
@@ -118,31 +118,23 @@ function NewEntryFrom({ onClose, onSuccess }) {
     <FormBox onClose={onClose}>
       <h2 className="mb-4 text-center text-xl font-semibold text-muted">Add New Entry</h2>
       <form onSubmit={handleSubmit} encType="multipart/form-data" className="space-y-4">
-        <div className="space-y-2">
-          <label htmlFor="name" className="block text-sm font-semibold text-muted">Title</label>
-          <input
-            type="text"
-            id="name"
-            name="name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            required
-            className="w-full rounded-lg border border-border/80 bg-white px-3 py-2 text-muted shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40"
-          />
-        </div>
+        <TextField
+          label="Title"
+          id="name"
+          value={name}
+          onChange={setName}
+          required
+        />
 
-        <div className="space-y-2">
-          <label htmlFor="description" className="block text-sm font-semibold text-muted">Description</label>
-          <textarea
-            id="description"
-            name="description"
-            rows="4"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            required
-            className="w-full rounded-lg border border-border/80 bg-white px-3 py-2 text-muted shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40"
-          />
-        </div>
+        <TextField
+          label="Description"
+          id="description"
+          type="textarea"
+          rows={4}
+          value={description}
+          onChange={setDescription}
+          required
+        />
 
         <div className="space-y-2">
           <label htmlFor="audiences" className="block text-sm font-semibold text-muted">Audiences</label>

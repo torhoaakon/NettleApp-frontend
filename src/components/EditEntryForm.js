@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth0 } from "@auth0/auth0-react";
 import TagSelector from './TagSelector';
-import FormBox from './FormBox';
+import FormBox, { TextField } from './FormBox';
 import { AUDIENCE_OPTIONS, DEFAULT_AUDIENCE, apiFetch, fetchJson } from '../api/client';
 
 function EditEntryForm({ entry, onClose, onSuccess }) {
@@ -121,27 +121,23 @@ function EditEntryForm({ entry, onClose, onSuccess }) {
 
       <h2 className="mb-4 text-center text-xl font-semibold text-muted">Edit Entry</h2>
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="space-y-2">
-          <label className="block text-sm font-semibold text-muted">Title</label>
-          <input
-            type="text"
-            value={name}
-            onChange={e => setName(e.target.value)}
-            required
-            className="w-full rounded-lg border border-border/80 bg-white px-3 py-2 text-muted shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40"
-          />
-        </div>
+        <TextField
+          label="Title"
+          id="edit-name"
+          value={name}
+          onChange={setName}
+          required
+        />
 
-        <div className="space-y-2">
-          <label className="block text-sm font-semibold text-muted">Description</label>
-          <textarea
-            value={description}
-            onChange={e => setDescription(e.target.value)}
-            rows="4"
-            required
-            className="w-full rounded-lg border border-border/80 bg-white px-3 py-2 text-muted shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40"
-          />
-        </div>
+        <TextField
+          label="Description"
+          id="edit-description"
+          type="textarea"
+          rows={4}
+          value={description}
+          onChange={setDescription}
+          required
+        />
 
         <div className="space-y-2">
           <label className="block text-sm font-semibold text-muted">Audiences</label>
